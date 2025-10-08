@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Urutkan Kata Bahasa Inggris</title>
+  <style>
+    body {
+      background-color: #006400; /* Hijau tua */
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      color: white;
+    }
+
+    .container {
+      background-color: #90ee90; /* Hijau muda */
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 800px;
+      margin: auto;
+    }
+
+    h2 {
+      text-align: center;
+      color: #004d00;
+    }
+
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .word {
+      background-color: white;
+      color: black;
+      padding: 10px 15px;
+      border-radius: 5px;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .drop-area {
+      min-height: 100px;
+      border: 2px dashed #004d00;
+      background-color: white; /* Warna textarea */
+      color: black;
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    .buttons {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 0 10px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    #checkBtn {
+      background-color: #2e8b57;
+      color: white;
+    }
+
+    #resetBtn {
+      background-color: #b22222;
+      color: white;
+    }
+
+    .feedback {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Urutkan Kata Bahasa Inggris</h2>
+    <p>Silakan drag dan drop kata ke dalam kotak putih sesuai urutan yang benar.</p>
+    <div class="word-bank" id="wordBank"></div>
+
+    <div class="drop-area" id="dropArea" ondragover="allowDrop(event)" ondrop="drop(event)">
+      <!-- Tempat drop kata -->
+    </div>
+
+    <div class="buttons">
+      <button id="checkBtn" onclick="checkAnswer()">Hasil</button>
+      <button id="resetBtn" onclick="resetAll()">Reset</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <script>
+    const correctOrder = ["I", "am", "going", "to", "the", "market"];
+    let shuffledWords = [...correctOrder];
+
+    // Acak array
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    // Tampilkan kata
+    function loadWords() {
+      const wordBank = document.getElementById("wordBank");
+      wordBank.innerHTML = "";
+      shuffledWords = shuffle([...correctOrder]);
+      shuffledWords.forEach((word, index) => {
+        const wordDiv = document.createElement("div");
+        wordDiv.className = "word";
+        wordDiv.textContent = word;
+        wordDiv.draggable = true;
+        wordDiv.id = "word-" + index;
+        wordDiv.ondragstart = drag;
+        wordBank.appendChild(wordDiv);
+      });
+
+      document.getElementById("dropArea").innerHTML = "";
+      document.getElementById("feedback").textContent = "";
+    }
+
+    function allowDrop(ev) {
+      ev.preventDefault();
+    }
+
+    function drag(ev) {
+      ev.dataTransfer.setData("text", ev.target.id);
+    }
+
+    function drop(ev) {
+      ev.preventDefault();
+      const data = ev.dataTransfer.getData("text");
+      const draggedElement = document.getElementById(data);
+
+      if (draggedElement) {
+        const span = document.createElement("span");
+        span.textContent = draggedElement.textContent + " ";
+        document.getElementById("dropArea").appendChild(span);
+        draggedElement.remove(); // Hapus dari word bank
+      }
+    }
+
+    function checkAnswer() {
+      const dropArea = document.getElementById("dropArea");
+      const userWords = dropArea.innerText.trim().split(/\s+/);
+
+      const feedback = document.getElementById("feedback");
+
+      if (JSON.stringify(userWords) === JSON.stringify(correctOrder)) {
+        feedback.textContent = "Hebat! Jawaban Anda benar.";
+        feedback.style.color = "green";
+      } else {
+        feedback.textContent = "Maaf, jawaban Anda salah. Ulangi lagi.";
+        feedback.style.color = "red";
+      }
+    }
+
+    function resetAll() {
+      loadWords();
+    }
+
+    // Load kata saat pertama kali
+    window.onload = loadWords;
+  </script>
+</body>
+</html>
